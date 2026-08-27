@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <title>Actions Hub</title>
@@ -16,16 +16,16 @@
 
     <div class="search-wrap">
       <span class="search-icon" id="searchIcon"></span>
-      <input id="search" type="search" placeholder="Buscar por repo, workflow, branch, commit, autor ou #número…" autocomplete="off" spellcheck="false" />
+      <input id="search" type="search" placeholder="Search by repo, workflow, branch, commit, author or #number…" autocomplete="off" spellcheck="false" />
       <kbd>/</kbd>
     </div>
 
     <div class="topbar-right">
-      <span class="rate" id="rate" title="Rate limit da API do GitHub"></span>
+      <span class="rate" id="rate" title="GitHub API rate limit"></span>
       <span class="synced" id="synced"></span>
-      <button id="refresh" title="Atualizar agora (R)"></button>
-      <button id="themeBtn" class="ghost" title="Alternar tema">◐</button>
-      <button id="settings" class="ghost" title="Configurações"></button>
+      <button id="refresh" title="Refresh now (R)"></button>
+      <button id="themeBtn" class="ghost" title="Toggle theme">◐</button>
+      <button id="settings" class="ghost" title="Settings"></button>
     </div>
   </header>
 
@@ -40,17 +40,17 @@
 
       <section class="side-block">
         <div class="side-head">
-          <h2>Repositórios</h2>
-          <button class="ghost tiny" id="clearRepos">limpar</button>
+          <h2>Repositories</h2>
+          <button class="ghost tiny" id="clearRepos">clear</button>
         </div>
-        <input id="repoSearch" type="search" class="mini-search" placeholder="Filtrar repositórios…" />
+        <input id="repoSearch" type="search" class="mini-search" placeholder="Filter repositories…" />
         <div id="repoList" class="facet-list"></div>
       </section>
 
       <section class="side-block">
         <div class="side-head">
           <h2>Workflows</h2>
-          <button class="ghost tiny" id="clearWorkflows">limpar</button>
+          <button class="ghost tiny" id="clearWorkflows">clear</button>
         </div>
         <div id="workflowList" class="facet-list"></div>
       </section>
@@ -62,17 +62,17 @@
         <div class="content-actions">
           <label class="toggle">
             <input type="checkbox" id="onlyStarred" />
-            <span>Só favoritos</span>
+            <span>Favorites only</span>
           </label>
           <label class="toggle">
             <input type="checkbox" id="groupByRepo" />
-            <span>Agrupar por repo</span>
+            <span>Group by repo</span>
           </label>
-          <select id="sort" title="Ordenação">
-            <option value="updated">Mais recentes</option>
-            <option value="status">Status (ativos primeiro)</option>
-            <option value="duration">Maior duração</option>
-            <option value="repo">Repositório</option>
+          <select id="sort" title="Sorting">
+            <option value="updated">Most recent</option>
+            <option value="status">Status (active first)</option>
+            <option value="duration">Longest running</option>
+            <option value="repo">Repository</option>
           </select>
         </div>
       </div>

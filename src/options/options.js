@@ -26,7 +26,7 @@ async function init() {
 
   if (settings.login) {
     setStatus('tokenStatus', 'ok',
-      `${settings.avatar ? `<img src="${escapeHtml(settings.avatar)}" alt="" />` : ''} Conectado como <b>${escapeHtml(settings.login)}</b>`);
+      `${settings.avatar ? `<img src="${escapeHtml(settings.avatar)}" alt="" />` : ''} Connected as <b>${escapeHtml(settings.login)}</b>`);
   }
 
   const index = await getRepoIndex();
@@ -51,21 +51,21 @@ $('saveToken').addEventListener('click', async () => {
   const token = $('token').value.trim();
   if (!token) {
     settings = await saveSettings({ token: '', login: '', avatar: '' });
-    setStatus('tokenStatus', '', 'Token removido.');
+    setStatus('tokenStatus', '', 'Token removed.');
     return;
   }
-  setStatus('tokenStatus', '', 'Validando…');
+  setStatus('tokenStatus', '', 'Validating…');
   try {
     const res = await gh.getUser(token);
     const scopes = res.scopes;
     settings = await saveSettings({ token, login: res.data.login, avatar: res.data.avatar_url });
     const scopeNote = scopes === null
-      ? ' (fine-grained token — garanta a permissão <code>Actions: read</code>)'
+      ? ' (fine-grained token — make sure the <code>Actions: read</code> permission is granted)'
       : scopes.includes('repo') || scopes.includes('public_repo')
         ? ''
-        : ` — <b class="s-failure">atenção:</b> escopos <code>${escapeHtml(scopes || 'nenhum')}</code>, faltam <code>repo</code>`;
+        : ` — <b class="s-failure">heads up:</b> scopes <code>${escapeHtml(scopes || 'none')}</code>, <code>repo</code> is missing`;
     setStatus('tokenStatus', 'ok',
-      `<img src="${escapeHtml(res.data.avatar_url)}" alt="" /> Conectado como <b>${escapeHtml(res.data.login)}</b>${scopeNote}`);
+      `<img src="${escapeHtml(res.data.avatar_url)}" alt="" /> Connected as <b>${escapeHtml(res.data.login)}</b>${scopeNote}`);
     await chrome.runtime.sendMessage({ type: 'sync-alarm' });
     loadRepos();
   } catch (err) {
@@ -76,7 +76,7 @@ $('saveToken').addEventListener('click', async () => {
 // --- repositórios ----------------------------------------------------------
 
 async function loadRepos() {
-  $('repos').innerHTML = '<div class="repo-empty">Carregando repositórios…</div>';
+  $('repos').innerHTML = '<div class="repo-empty">Loading repositories…</div>';
   try {
     const res = await gh.listRepos(settings.token, { affiliation: settings.affiliation });
     repos = res.repos;
@@ -93,10 +93,10 @@ $('repoFilter').addEventListener('input', renderRepos);
 function renderRepos() {
   const q = $('repoFilter').value.trim().toLowerCase();
   const list = repos.filter((r) => !q || r.fullName.toLowerCase().includes(q));
-  $('repoCount').textContent = `${tracked.size} selecionado(s) · ${repos.length} disponível(is)`;
+  $('repoCount').textContent = `${tracked.size} selected · ${repos.length} available`;
 
   if (!list.length) {
-    $('repos').innerHTML = `<div class="repo-empty">${repos.length ? 'Nenhum repositório com esse filtro.' : 'Salve um token para listar seus repositórios.'}</div>`;
+    $('repos').innerHTML = `<div class="repo-empty">${repos.length ? 'No repository matches this filter.' : 'Save a token to list your repositories.'}</div>`;
     return;
   }
 
@@ -104,8 +104,8 @@ function renderRepos() {
     <label class="repo-item">
       <input type="checkbox" data-repo="${escapeHtml(r.fullName)}" ${tracked.has(r.fullName) ? 'checked' : ''} />
       <span class="name">${escapeHtml(r.fullName)}</span>
-      ${r.private ? '<span class="tag">privado</span>' : ''}
-      ${r.archived ? '<span class="tag">arquivado</span>' : ''}
+      ${r.private ? '<span class="tag">private</span>' : ''}
+      ${r.archived ? '<span class="tag">archived</span>' : ''}
       <span class="when">${relativeTime(r.pushedAt)}</span>
     </label>
   `).join('');
@@ -117,7 +117,7 @@ $('repos').addEventListener('change', async (e) => {
   if (cb.checked) tracked.add(cb.dataset.repo);
   else tracked.delete(cb.dataset.repo);
   settings = await saveSettings({ trackedRepos: [...tracked] });
-  $('repoCount').textContent = `${tracked.size} selecionado(s) · ${repos.length} disponível(is)`;
+  $('repoCount').textContent = `${tracked.size} selected · ${repos.length} available`;
   await chrome.runtime.sendMessage({ type: 'poll' });
 });
 
@@ -162,11 +162,11 @@ let confirming = false;
 $('clearData').addEventListener('click', async () => {
   if (!confirming) {
     confirming = true;
-    $('clearData').textContent = 'Confirmar exclusão?';
-    setStatus('clearStatus', 'err', 'Clique novamente para apagar tudo.');
+    $('clearData').textContent = 'Confirm deletion?';
+    setStatus('clearStatus', 'err', 'Click again to erase everything.');
     setTimeout(() => {
       confirming = false;
-      $('clearData').textContent = 'Apagar todos os dados';
+      $('clearData').textContent = 'Erase all data';
       setStatus('clearStatus', '', '');
     }, 5000);
     return;

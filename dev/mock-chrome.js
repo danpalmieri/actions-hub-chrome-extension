@@ -8,11 +8,11 @@
   const WORKFLOWS = ['CI', 'Build & Test', 'Deploy Production', 'Lint', 'E2E', 'Release'];
   const BRANCHES = ['main', 'develop', 'feat/checkout-v2', 'fix/session-timeout', 'renovate/deps'];
   const TITLES = [
-    'fix: corrige timeout na sessão do checkout',
-    'feat: adiciona suporte a Pix parcelado',
+    'fix: correct checkout session timeout',
+    'feat: add support for installment payments',
     'chore(deps): bump actions/checkout to v4',
-    'refactor: extrai client HTTP compartilhado',
-    'test: cobre fluxo de reembolso',
+    'refactor: extract shared HTTP client',
+    'test: cover the refund flow',
   ];
   const ACTORS = ['danielpalmieri', 'ana-souza', 'renovate[bot]', 'lucas-m'];
   const STATES = [

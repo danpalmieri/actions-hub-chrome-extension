@@ -1,13 +1,13 @@
 // Formatação, classificação de status e utilidades compartilhadas pela UI.
 
 export const STATUS = {
-  running: { key: 'running', label: 'Em execução', color: 'var(--yellow)', icon: 'running' },
-  queued: { key: 'queued', label: 'Na fila', color: 'var(--gray)', icon: 'clock' },
-  success: { key: 'success', label: 'Sucesso', color: 'var(--green)', icon: 'check' },
-  failure: { key: 'failure', label: 'Falhou', color: 'var(--red)', icon: 'x' },
-  cancelled: { key: 'cancelled', label: 'Cancelado', color: 'var(--gray)', icon: 'stop' },
-  attention: { key: 'attention', label: 'Requer ação', color: 'var(--yellow)', icon: 'alert' },
-  skipped: { key: 'skipped', label: 'Ignorado', color: 'var(--text-dim)', icon: 'skip' },
+  running: { key: 'running', label: 'Running', color: 'var(--yellow)', icon: 'running' },
+  queued: { key: 'queued', label: 'Queued', color: 'var(--gray)', icon: 'clock' },
+  success: { key: 'success', label: 'Success', color: 'var(--green)', icon: 'check' },
+  failure: { key: 'failure', label: 'Failed', color: 'var(--red)', icon: 'x' },
+  cancelled: { key: 'cancelled', label: 'Cancelled', color: 'var(--gray)', icon: 'stop' },
+  attention: { key: 'attention', label: 'Action required', color: 'var(--yellow)', icon: 'alert' },
+  skipped: { key: 'skipped', label: 'Skipped', color: 'var(--text-dim)', icon: 'skip' },
 };
 
 export const STATUS_ORDER = ['running', 'queued', 'failure', 'attention', 'success', 'cancelled', 'skipped'];
@@ -43,15 +43,15 @@ export function relativeTime(iso) {
   const then = new Date(iso).getTime();
   if (Number.isNaN(then)) return '';
   const diff = Math.round((Date.now() - then) / 1000);
-  if (diff < 5) return 'agora';
-  if (diff < 60) return `há ${diff}s`;
+  if (diff < 5) return 'just now';
+  if (diff < 60) return `${diff}s ago`;
   const min = Math.round(diff / 60);
-  if (min < 60) return `há ${min} min`;
+  if (min < 60) return `${min}m ago`;
   const h = Math.round(min / 60);
-  if (h < 24) return `há ${h}h`;
+  if (h < 24) return `${h}h ago`;
   const d = Math.round(h / 24);
-  if (d < 30) return `há ${d}d`;
-  return new Date(then).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+  if (d < 30) return `${d}d ago`;
+  return new Date(then).toLocaleDateString('en-US', { day: '2-digit', month: 'short' });
 }
 
 export function duration(run) {

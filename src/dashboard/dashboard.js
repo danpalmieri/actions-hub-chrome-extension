@@ -126,15 +126,15 @@ function renderBanner() {
 
   if (!settings.token) {
     cls += ' error';
-    html = `${icon('alert')}<span>Nenhum token do GitHub configurado — o dashboard está vazio.</span>
-            <button id="bannerAction" class="primary">Configurar agora</button>`;
+    html = `${icon('alert')}<span>No GitHub token configured — the dashboard is empty.</span>
+            <button id="bannerAction" class="primary">Set it up now</button>`;
   } else if (poll?.lastError) {
     cls += ' error';
     html = `${icon('alert')}<span>${escapeHtml(poll.lastError)}</span>
-            <button id="bannerAction">Abrir configurações</button>`;
+            <button id="bannerAction">Open settings</button>`;
   } else if (settings.token && !state.runs.length && poll?.lastRun) {
-    html = `${icon('alert')}<span>Nenhum workflow run encontrado nos repositórios monitorados.</span>
-            <button id="bannerAction">Escolher repositórios</button>`;
+    html = `${icon('alert')}<span>No workflow runs found in the monitored repositories.</span>
+            <button id="bannerAction">Pick repositories</button>`;
   }
 
   banner.className = cls;
@@ -155,7 +155,7 @@ function renderStatusFilters() {
 
   const rows = [
     `<button class="status-chip ${f.size === 0 ? 'on' : ''}" data-status="__all">
-       ${icon('filter')}<span>Todos</span><span class="count">${total}</span>
+       ${icon('filter')}<span>All</span><span class="count">${total}</span>
      </button>`,
     ...STATUS_ORDER.map((key) => {
       const meta = STATUS[key];
@@ -220,13 +220,13 @@ function renderFacets() {
     .filter((r) => !rq || r.label.toLowerCase().includes(rq))
     .sort(facetSorter(starRepos))
     .map((r) => facetRow(r, 'repo', state.filters.repos.has(r.key), starRepos.has(r.key)));
-  $('repoList').innerHTML = repoRows.join('') || '<div class="facet-empty">Nenhum repositório</div>';
+  $('repoList').innerHTML = repoRows.join('') || '<div class="facet-empty">No repositories</div>';
 
   const wfRows = workflows
     .sort(facetSorter(starWorkflows))
     .slice(0, 200)
     .map((w) => facetRow(w, 'workflow', state.filters.workflows.has(w.key), starWorkflows.has(w.key)));
-  $('workflowList').innerHTML = wfRows.join('') || '<div class="facet-empty">Nenhum workflow</div>';
+  $('workflowList').innerHTML = wfRows.join('') || '<div class="facet-empty">No workflows</div>';
 }
 
 function facetRow(item, kind, on, starred) {
@@ -237,7 +237,7 @@ function facetRow(item, kind, on, starred) {
     ${kind === 'workflow' ? `<span class="in-repo">${escapeHtml(item.repo.split('/')[1] || item.repo)}</span>` : ''}
     <span class="count">${item.count}</span>
     <button class="star ${starred ? 'star-on' : ''}" data-star="${kind}" data-key="${escapeHtml(item.key)}"
-      title="${starred ? 'Remover dos favoritos' : 'Favoritar'}">${icon('star')}</button>
+      title="${starred ? 'Remove from favorites' : 'Add to favorites'}">${icon('star')}</button>
   </div>`;
 }
 
@@ -254,7 +254,7 @@ function renderCounts() {
     parts.push(`<span class="s-${key}"><b>${counts[key]}</b> ${STATUS[key].label.toLowerCase()}</span>`);
   }
   const repoCount = new Set(runs.map((r) => r.repo)).size;
-  parts.push(`<span>em <b>${repoCount}</b> repos</span>`);
+  parts.push(`<span>across <b>${repoCount}</b> repos</span>`);
   $('counts').innerHTML = parts.join('');
 }
 
@@ -263,8 +263,8 @@ function renderResults() {
   const runs = visibleRuns();
 
   if (!state.settings.token) {
-    container.innerHTML = emptyState('gear', 'Conecte sua conta do GitHub',
-      'Crie um Personal Access Token com escopo <code>repo</code> e cole nas configurações para começar a monitorar seus workflows.');
+    container.innerHTML = emptyState('gear', 'Connect your GitHub account',
+      'Create a Personal Access Token with the <code>repo</code> scope and paste it into the settings to start monitoring your workflows.');
     return;
   }
   if (!state.runs.length && !state.poll?.lastRun) {
@@ -272,8 +272,8 @@ function renderResults() {
     return;
   }
   if (!runs.length) {
-    container.innerHTML = emptyState('search', 'Nada por aqui',
-      'Nenhum run corresponde aos filtros atuais. Tente limpar a busca ou os filtros da barra lateral.');
+    container.innerHTML = emptyState('search', 'Nothing here',
+      'No run matches the current filters. Try clearing the search box or the sidebar filters.');
     return;
   }
 
@@ -310,7 +310,7 @@ function runRow(run) {
       <div class="run-top">
         <span class="run-wf">${escapeHtml(run.workflow)}</span>
         <span class="run-repo"><span class="owner">${escapeHtml(owner)}/</span>${escapeHtml(name)}</span>
-        <span class="run-num">#${run.number}${run.attempt > 1 ? ` · tentativa ${run.attempt}` : ''}</span>
+        <span class="run-num">#${run.number}${run.attempt > 1 ? ` · attempt ${run.attempt}` : ''}</span>
       </div>
       <div class="run-sub">
         ${run.branch ? `<span class="chip" title="branch">${icon('branch')}${escapeHtml(run.branch)}</span>` : ''}
@@ -324,28 +324,28 @@ function runRow(run) {
       <div class="run-dur">${duration(run)}</div>
     </div>
     <div class="run-actions">
-      <button data-act="star" class="${starred ? 'star-on' : ''}" title="${starred ? 'Desfavoritar workflow' : 'Favoritar workflow'}">${icon('star')}</button>
+      <button data-act="star" class="${starred ? 'star-on' : ''}" title="${starred ? 'Unstar workflow' : 'Star workflow'}">${icon('star')}</button>
       ${active
-        ? `<button data-act="cancel" title="Cancelar run" ${busy ? 'disabled' : ''}>${icon('square')}</button>`
-        : `<button data-act="rerun" title="Re-executar jobs que falharam" ${busy ? 'disabled' : ''}>${icon('refresh', busy ? 'spin' : '')}</button>`}
-      <a href="${escapeHtml(run.url)}" target="_blank" rel="noreferrer" title="Abrir no GitHub" data-act="open">${icon('external')}</a>
+        ? `<button data-act="cancel" title="Cancel run" ${busy ? 'disabled' : ''}>${icon('square')}</button>`
+        : `<button data-act="rerun" title="Re-run failed jobs" ${busy ? 'disabled' : ''}>${icon('refresh', busy ? 'spin' : '')}</button>`}
+      <a href="${escapeHtml(run.url)}" target="_blank" rel="noreferrer" title="Open on GitHub" data-act="open">${icon('external')}</a>
     </div>
   </div>`;
 }
 
 function renderMeta() {
   const poll = state.poll || {};
-  $('synced').textContent = poll.lastRun ? `sinc. ${relativeTime(new Date(poll.lastRun).toISOString())}` : '';
+  $('synced').textContent = poll.lastRun ? `synced ${relativeTime(new Date(poll.lastRun).toISOString())}` : '';
   const rate = poll.rate;
   const rateEl = $('rate');
   if (rate?.limit) {
     rateEl.textContent = `API ${rate.remaining}/${rate.limit}`;
     rateEl.classList.toggle('low', rate.remaining / rate.limit < 0.15);
-    rateEl.title = rate.reset ? `Renova ${new Date(rate.reset).toLocaleTimeString('pt-BR')}` : '';
+    rateEl.title = rate.reset ? `Resets at ${new Date(rate.reset).toLocaleTimeString('en-US')}` : '';
   } else {
     rateEl.textContent = '';
   }
-  $('refresh').innerHTML = `${icon('refresh', poll.running ? 'spin' : '')}<span>Atualizar</span>`;
+  $('refresh').innerHTML = `${icon('refresh', poll.running ? 'spin' : '')}<span>Refresh</span>`;
 }
 
 // --- eventos ---------------------------------------------------------------
@@ -482,7 +482,7 @@ async function onResultsClick(e) {
     });
     state.busy.delete(runId);
     if (!res?.ok) {
-      state.poll = { ...state.poll, lastError: res?.error || 'Ação falhou.' };
+      state.poll = { ...state.poll, lastError: res?.error || 'Action failed.' };
       renderBanner();
     }
     renderResults();

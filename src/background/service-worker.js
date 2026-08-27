@@ -67,17 +67,17 @@ async function handleMessage(msg) {
       return { ok: true, repos: index.repos };
     }
     default:
-      return { ok: false, error: `Mensagem desconhecida: ${msg?.type}` };
+      return { ok: false, error: `Unknown message: ${msg?.type}` };
   }
 }
 
 async function runAction({ action, repo, runId }) {
   const { token } = await getSettings();
-  if (!token) return { ok: false, error: 'Nenhum token configurado.' };
+  if (!token) return { ok: false, error: 'No token configured.' };
   if (action === 'rerun') await gh.rerunRun(token, repo, runId, true);
   else if (action === 'rerun-all') await gh.rerunRun(token, repo, runId, false);
   else if (action === 'cancel') await gh.cancelRun(token, repo, runId);
-  else return { ok: false, error: `Ação desconhecida: ${action}` };
+  else return { ok: false, error: `Unknown action: ${action}` };
   // dá um respiro para o GitHub registrar a mudança antes de reconsultar
   setTimeout(() => poll({ reason: 'after-action', force: true }), 2500);
   return { ok: true };
@@ -148,10 +148,10 @@ export async function poll({ reason = 'alarm', force = false } = {}) {
 
   const settings = await getSettings();
   if (!settings.token) {
-    await setPollState({ running: false, lastError: 'Configure um token do GitHub.', lastRun: Date.now() });
+    await setPollState({ running: false, lastError: 'Set up a GitHub token.', lastRun: Date.now() });
     await chrome.action.setBadgeText({ text: '!' });
     await chrome.action.setBadgeBackgroundColor({ color: '#d29922' });
-    return { ok: false, error: 'sem token' };
+    return { ok: false, error: 'no token' };
   }
 
   await setPollState({ running: true, startedAt: Date.now(), reason });
@@ -168,7 +168,7 @@ export async function poll({ reason = 'alarm', force = false } = {}) {
     await setPollState({
       running: false,
       lastRun: Date.now(),
-      lastError: 'Nenhum repositório monitorado. Ative o modo automático ou selecione repositórios nas configurações.',
+      lastError: 'No repositories are being monitored. Turn on automatic mode or pick repositories in the settings.',
       repoCount: 0,
     });
     await updateBadge();
@@ -290,9 +290,9 @@ async function fireNotifications(notifications, settings) {
       await chrome.notifications.create(id, {
         type: 'basic',
         iconUrl: chrome.runtime.getURL('icons/icon128.png'),
-        title: failed ? `Falhou: ${run.workflow}` : `Recuperado: ${run.workflow}`,
+        title: failed ? `Failed: ${run.workflow}` : `Recovered: ${run.workflow}`,
         message: `${run.repo} · ${run.branch || run.event}`,
-        contextMessage: run.title ? run.title.slice(0, 120) : `#${run.number} por ${run.actor}`,
+        contextMessage: run.title ? run.title.slice(0, 120) : `#${run.number} by ${run.actor}`,
         priority: failed ? 2 : 0,
       });
       await chrome.storage.session.set({ [`notif:${id}`]: run.url });
@@ -302,8 +302,8 @@ async function fireNotifications(notifications, settings) {
     chrome.notifications.create(`batch-${Date.now()}`, {
       type: 'basic',
       iconUrl: chrome.runtime.getURL('icons/icon128.png'),
-      title: `+${notifications.length - list.length} outras mudanças de status`,
-      message: 'Abra o dashboard para ver tudo.',
+      title: `+${notifications.length - list.length} more status changes`,
+      message: 'Open the dashboard to see them all.',
     });
   }
 }
@@ -327,7 +327,7 @@ async function updateBadge() {
   if (text) await chrome.action.setBadgeBackgroundColor({ color });
   chrome.action.setTitle({
     title: text
-      ? `Actions Hub — ${unseen ? `${unseen} falha(s) nova(s)` : `${active} run(s) ativo(s)`}`
+      ? `Actions Hub — ${unseen ? `${unseen} new failure(s)` : `${active} active run(s)`}`
       : 'Actions Hub',
   });
 }

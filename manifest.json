@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Actions Hub — GitHub Actions Dashboard",
   "version": "1.0.0",
-  "description": "Monitore todos os workflow runs do GitHub Actions dos seus repositórios em um único painel, com filtros, favoritos, busca e notificações de falha.",
+  "description": "All your GitHub Actions workflow runs in one dashboard: filters, favorites, search and build-failure notifications.",
   "permissions": ["storage", "alarms", "notifications", "unlimitedStorage"],
   "host_permissions": ["https://api.github.com/*"],
   "background": {
@@ -29,7 +29,7 @@
   "commands": {
     "open-dashboard": {
       "suggested_key": { "default": "Alt+Shift+A", "mac": "Alt+Shift+A" },
-      "description": "Abrir o dashboard do Actions Hub"
+      "description": "Open the Actions Hub dashboard"
     }
   },
   "minimum_chrome_version": "116"

@@ -21,11 +21,11 @@ async function load() {
 function render(poll) {
   $('refresh').innerHTML = icon('refresh', poll.running ? 'spin' : '');
   $('settings').innerHTML = icon('gear');
-  $('synced').textContent = poll.lastRun ? `sinc. ${relativeTime(new Date(poll.lastRun).toISOString())}` : '';
+  $('synced').textContent = poll.lastRun ? `synced ${relativeTime(new Date(poll.lastRun).toISOString())}` : '';
 
   if (!settings.token) {
     $('summary').innerHTML = '';
-    $('list').innerHTML = `<div class="p-empty">${icon('gear')}<div>Configure seu token do GitHub para começar.</div></div>`;
+    $('list').innerHTML = `<div class="p-empty">${icon('gear')}<div>Set up your GitHub token to get started.</div></div>`;
     return;
   }
 
@@ -37,9 +37,9 @@ function render(poll) {
   };
 
   $('summary').innerHTML = [
-    stat('failure', 'Falhas', groups.failure.length),
-    stat('running', 'Rodando', groups.running.length),
-    stat('queued', 'Na fila', groups.queued.length),
+    stat('failure', 'Failed', groups.failure.length),
+    stat('running', 'Running', groups.running.length),
+    stat('queued', 'Queued', groups.queued.length),
     groups.starred.length
       ? `<div class="stat ${filter === 'starred' ? 'on' : ''}" data-filter="starred">
            <span class="star-on">${icon('star')}</span><b>${groups.starred.length}</b>
@@ -51,7 +51,7 @@ function render(poll) {
 
   if (!list.length) {
     $('list').innerHTML = `<div class="p-empty">${icon('check')}<div>${
-      filter ? 'Nada neste filtro.' : 'Nenhum run recente.'
+      filter ? 'Nothing in this filter.' : 'No recent runs.'
     }</div></div>`;
     return;
   }

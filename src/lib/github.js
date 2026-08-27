@@ -31,7 +31,7 @@ export async function request(pathOrUrl, options = {}) {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (err) {
-    throw new GitHubError('Falha de rede ao contatar a API do GitHub.', 0, { cause: String(err) });
+    throw new GitHubError('Network error while contacting the GitHub API.', 0, { cause: String(err) });
   }
 
   const meta = {
@@ -56,10 +56,10 @@ export async function request(pathOrUrl, options = {}) {
 
   if (!res.ok) {
     let message = data?.message || `HTTP ${res.status}`;
-    if (res.status === 401) message = 'Token inválido ou expirado (401).';
-    else if (res.status === 403 && meta.rate.remaining === 0) message = 'Rate limit da API do GitHub atingido.';
-    else if (res.status === 403) message = data?.message || 'Acesso negado (403). Verifique os escopos do token / SSO da org.';
-    else if (res.status === 404) message = 'Não encontrado (404). O token pode não ter acesso a este recurso.';
+    if (res.status === 401) message = 'Invalid or expired token (401).';
+    else if (res.status === 403 && meta.rate.remaining === 0) message = 'GitHub API rate limit reached.';
+    else if (res.status === 403) message = data?.message || 'Access denied (403). Check the token scopes / your org SSO authorization.';
+    else if (res.status === 404) message = 'Not found (404). The token may not have access to this resource.';
     throw new GitHubError(message, res.status, data);
   }
 

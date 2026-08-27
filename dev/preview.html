@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <title>Actions Hub — preview</title>
@@ -12,7 +12,7 @@
     <div class="brand"><img src="../icons/icon32.png" alt="" width="22" height="22" /><span>Actions Hub</span></div>
     <div class="search-wrap">
       <span class="search-icon" id="searchIcon"></span>
-      <input id="search" type="search" placeholder="Buscar por repo, workflow, branch, commit, autor ou #número…" />
+      <input id="search" type="search" placeholder="Search by repo, workflow, branch, commit, author or #number…" />
       <kbd>/</kbd>
     </div>
     <div class="topbar-right">
@@ -27,12 +27,12 @@
     <aside class="sidebar">
       <section class="side-block"><h2>Status</h2><div id="statusFilters" class="status-filters"></div></section>
       <section class="side-block">
-        <div class="side-head"><h2>Repositórios</h2><button class="ghost tiny" id="clearRepos">limpar</button></div>
-        <input id="repoSearch" type="search" class="mini-search" placeholder="Filtrar repositórios…" />
+        <div class="side-head"><h2>Repositories</h2><button class="ghost tiny" id="clearRepos">clear</button></div>
+        <input id="repoSearch" type="search" class="mini-search" placeholder="Filter repositories…" />
         <div id="repoList" class="facet-list"></div>
       </section>
       <section class="side-block">
-        <div class="side-head"><h2>Workflows</h2><button class="ghost tiny" id="clearWorkflows">limpar</button></div>
+        <div class="side-head"><h2>Workflows</h2><button class="ghost tiny" id="clearWorkflows">clear</button></div>
         <div id="workflowList" class="facet-list"></div>
       </section>
     </aside>
@@ -40,13 +40,13 @@
       <div class="content-head">
         <div class="counts" id="counts"></div>
         <div class="content-actions">
-          <label class="toggle"><input type="checkbox" id="onlyStarred" /><span>Só favoritos</span></label>
-          <label class="toggle"><input type="checkbox" id="groupByRepo" /><span>Agrupar por repo</span></label>
+          <label class="toggle"><input type="checkbox" id="onlyStarred" /><span>Favorites only</span></label>
+          <label class="toggle"><input type="checkbox" id="groupByRepo" /><span>Group by repo</span></label>
           <select id="sort">
-            <option value="updated">Mais recentes</option>
-            <option value="status">Status (ativos primeiro)</option>
-            <option value="duration">Maior duração</option>
-            <option value="repo">Repositório</option>
+            <option value="updated">Most recent</option>
+            <option value="status">Status (active first)</option>
+            <option value="duration">Longest running</option>
+            <option value="repo">Repository</option>
           </select>
         </div>
       </div>
