@@ -99,9 +99,26 @@ user chooses to monitor, and lets the user re-run or cancel those runs.
 --------------------------------------------------------------------------------
 PERMISSION JUSTIFICATIONS  (one field per permission)
 --------------------------------------------------------------------------------
-storage / unlimitedStorage
-  Stores the user's GitHub token, their preferences and the cached workflow runs
-  locally, so the dashboard renders without re-fetching everything each time.
+storage
+  Stores the user's GitHub token, their preferences (polling interval, monitored
+  repositories, notification settings, theme) and their starred repositories and
+  workflows, so the extension keeps working across browser restarts.
+
+unlimitedStorage
+  Actions Hub caches the workflow runs it has already fetched in
+  chrome.storage.local, so the dashboard and the popup render instantly, and so
+  each polling cycle can send a conditional request (If-None-Match) instead of
+  re-downloading data that has not changed.
+
+  The size of that cache scales with how many repositories the user monitors and
+  how many runs is kept per repository. A typical setup (30 repositories, 25 runs
+  each) stays under 1 MB, but the extension lets a user monitor several hundred
+  repositories at 50 runs each, which pushes the cache past the default 10 MB
+  quota. unlimitedStorage keeps storage writes from failing in that configuration,
+  which would otherwise leave the user looking at a silently stale dashboard.
+
+  Nothing is uploaded anywhere: the cache is local to the user's browser, and it
+  is removed by "Erase all data" in the settings or by uninstalling the extension.
 
 alarms
   Schedules the periodic check of the GitHub API at the interval the user picks.
