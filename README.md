@@ -125,7 +125,12 @@ CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 "$CHROME" --headless --hide-scrollbars --virtual-time-budget=3000 \
   --window-size=440,280 --screenshot="$PWD/store-assets/promo-tile-440x280.png" \
   http://localhost:8777/store-assets/promo-tile.html
+"$CHROME" --headless --hide-scrollbars --virtual-time-budget=5000 \
+  --window-size=1400,560 --screenshot="$PWD/store-assets/marquee-1400x560.png" \
+  http://localhost:8777/store-assets/marquee.html
 ```
+
+`store-listing.txt`, in the same folder, holds the copy for the listing fields.
 
 ## Privacy
 

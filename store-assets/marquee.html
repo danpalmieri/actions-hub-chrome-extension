@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Actions Hub — marquee promo tile 1400x560</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1400px; height: 560px; overflow: hidden; }
+  body {
+    background: #0d1117;
+    background-image:
+      radial-gradient(760px 520px at 8% -10%, rgba(52,168,83,.30) 0%, rgba(13,17,23,0) 68%),
+      radial-gradient(820px 560px at 62% 118%, rgba(31,111,235,.28) 0%, rgba(13,17,23,0) 68%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: #e6edf3;
+    display: flex; align-items: center;
+  }
+
+  .copy { width: 560px; flex: none; padding-left: 84px; }
+  .icon { width: 92px; height: 92px; border-radius: 22px; display: block;
+          box-shadow: 0 12px 34px rgba(0,0,0,.55); }
+  h1 { margin-top: 26px; font-size: 60px; font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+  p  { margin-top: 18px; font-size: 22px; font-weight: 450; line-height: 1.4; color: #9aa5b1; max-width: 430px; }
+  .rule { margin-top: 26px; width: 108px; height: 4px; border-radius: 2px;
+          background: linear-gradient(90deg, #34a853 0%, #1f6feb 100%); }
+
+  /* Janela do dashboard sangrando pela direita, para dar contexto sem virar screenshot. */
+  .shot { position: absolute; top: 60px; left: 638px;
+          width: 802px; height: 440px; border-radius: 14px;
+          overflow: hidden; border: 1px solid rgba(255,255,255,.14);
+          box-shadow: 0 40px 90px rgba(0,0,0,.62); background: #fff; }
+  .shot iframe { border: 0; width: 1280px; height: 800px; display: block;
+                 transform: scale(.63); transform-origin: 0 0; }
+  .fade { position: absolute; top: 0; right: 0; width: 130px; height: 560px;
+          background: linear-gradient(90deg, rgba(13,17,23,0) 0%, rgba(13,17,23,.92) 78%, #0d1117 100%); }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <img class="icon" src="../icons/icon128.png" alt="" />
+    <h1>Actions Hub</h1>
+    <p>Every GitHub Actions workflow run, across every repository, in one dashboard.</p>
+    <div class="rule"></div>
+  </div>
+  <div class="shot"><iframe src="../dev/preview.html"></iframe></div>
+  <div class="fade"></div>
+</body>
+</html>
