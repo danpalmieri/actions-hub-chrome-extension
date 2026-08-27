@@ -111,6 +111,22 @@ publishing.
 node scripts/make-icons.mjs
 ```
 
+### Regenerating the Chrome Web Store assets
+
+`store-assets/` holds the listing images, rendered headless from the dev previews
+so they come out pixel-exact and free of browser chrome:
+
+```bash
+python3 -m http.server 8777 &
+CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+"$CHROME" --headless --hide-scrollbars --virtual-time-budget=3000 \
+  --window-size=1280,800 --screenshot="$PWD/store-assets/01-dashboard.png" \
+  http://localhost:8777/dev/preview.html
+"$CHROME" --headless --hide-scrollbars --virtual-time-budget=3000 \
+  --window-size=440,280 --screenshot="$PWD/store-assets/promo-tile-440x280.png" \
+  http://localhost:8777/store-assets/promo-tile.html
+```
+
 ## Privacy
 
 The token and the run cache live only in `chrome.storage.local`, in this browser.
