@@ -82,6 +82,9 @@ grant "Actions: read", plus write if you want the re-run and cancel buttons.
 If your organization uses SAML SSO, authorize the token for that organization on
 GitHub, otherwise its private repositories answer 403.
 
+LISTING URL (for reference)
+https://chromewebstore.google.com/detail/genejihbapcgchkafahmdhecnbhcegig
+
 OPEN SOURCE
 
 The full source is on GitHub under the MIT license — no build step, no bundler,

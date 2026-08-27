@@ -4,7 +4,9 @@ A Chrome extension (Manifest V3) that gathers the **workflow runs from all of yo
 repositories** into a single panel, so you don't have to open the Actions tab of
 each repo.
 
-![status](https://img.shields.io/badge/manifest-v3-blue) ![build](https://img.shields.io/badge/build-no%20bundler-green) ![license](https://img.shields.io/badge/license-MIT-blue)
+[![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-install-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/genejihbapcgchkafahmdhecnbhcegig) ![status](https://img.shields.io/badge/manifest-v3-blue) ![build](https://img.shields.io/badge/build-no%20bundler-green) ![license](https://img.shields.io/badge/license-MIT-blue)
+
+**[Install from the Chrome Web Store →](https://chromewebstore.google.com/detail/genejihbapcgchkafahmdhecnbhcegig)**
 
 ![The Actions Hub dashboard: 54 runs from 6 repositories, filtered by status in the sidebar](store-assets/01-dashboard.png)
 
@@ -30,7 +32,13 @@ each repo.
 | :---: | :---: | :---: |
 | ![Dashboard in dark theme showing only the failed runs](store-assets/02-dashboard-dark.png) | ![Settings page with the token field and the repository picker](store-assets/03-options.png) | ![Popup summarizing failed, running and queued builds](store-assets/04-popup.png) |
 
-## Installation (developer mode)
+## Installation
+
+### From the Chrome Web Store
+
+[chromewebstore.google.com/detail/genejihbapcgchkafahmdhecnbhcegig](https://chromewebstore.google.com/detail/genejihbapcgchkafahmdhecnbhcegig)
+
+### From this repository (developer mode)
 
 1. Open `chrome://extensions/`.
 2. Enable **Developer mode** (top-right corner).
