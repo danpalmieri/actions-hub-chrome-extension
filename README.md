@@ -6,6 +6,8 @@ each repo.
 
 ![status](https://img.shields.io/badge/manifest-v3-blue) ![build](https://img.shields.io/badge/build-no%20bundler-green) ![license](https://img.shields.io/badge/license-MIT-blue)
 
+![The Actions Hub dashboard: 54 runs from 6 repositories, filtered by status in the sidebar](store-assets/01-dashboard.png)
+
 ## What it does
 
 - **Single view** of everything running, queued, failing or passing across your
@@ -23,6 +25,10 @@ each repo.
   progress, open it on GitHub.
 - **Compact popup** with the summary and whatever needs attention.
 - Light/dark theme, following the system by default.
+
+| Dark theme, filtered to failures | Settings | Popup |
+| :---: | :---: | :---: |
+| ![Dashboard in dark theme showing only the failed runs](store-assets/02-dashboard-dark.png) | ![Settings page with the token field and the repository picker](store-assets/03-options.png) | ![Popup summarizing failed, running and queued builds](store-assets/04-popup.png) |
 
 ## Installation (developer mode)
 
