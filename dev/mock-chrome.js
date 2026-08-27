@@ -1,5 +1,5 @@
-// Stub das APIs chrome.* para pré-visualizar o dashboard fora da extensão.
-// Usado apenas por dev/preview.html — não faz parte do pacote da extensão.
+// Stub of the chrome.* APIs to preview the dashboard outside the extension.
+// Used only by dev/preview.html — not part of the extension package.
 (() => {
   const REPOS = [
     'acme/checkout-api', 'acme/web-app', 'acme/infra-terraform',

@@ -1,4 +1,4 @@
-// Formatação, classificação de status e utilidades compartilhadas pela UI.
+// Formatting, status classification and utilities shared across the UI.
 
 export const STATUS = {
   running: { key: 'running', label: 'Running', color: 'var(--yellow)', icon: 'running' },

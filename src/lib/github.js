@@ -1,5 +1,5 @@
-// Cliente mínimo da API REST do GitHub, com suporte a ETag (respostas 304 não
-// consomem rate limit) e normalização dos workflow runs.
+// Minimal GitHub REST API client, with ETag support (304 responses do not
+// consume the rate limit) and workflow run normalization.
 
 const API = 'https://api.github.com';
 
@@ -51,7 +51,7 @@ export async function request(pathOrUrl, options = {}) {
   const text = await res.text();
   let data = null;
   if (text) {
-    try { data = JSON.parse(text); } catch { /* corpo não-JSON */ }
+    try { data = JSON.parse(text); } catch { /* non-JSON body */ }
   }
 
   if (!res.ok) {

@@ -8,7 +8,7 @@ const DASHBOARD = chrome.runtime.getURL('src/dashboard/index.html');
 let runs = [];
 let settings = null;
 let stars = { repos: [], workflows: [] };
-let filter = null; // null = panorama; senão 'failure' | 'running' | 'queued' | 'starred'
+let filter = null; // null = overview; otherwise 'failure' | 'running' | 'queued' | 'starred'
 let lastPoll = null;
 
 async function load() {
@@ -69,9 +69,9 @@ function render(poll) {
   }).join('');
 }
 
-// Sem filtro o popup mostra um panorama: primeiro o que está acontecendo agora,
-// depois as quebras recentes e, em seguida, o histórico normal (inclusive
-// sucessos) em ordem cronológica.
+// With no filter the popup shows an overview: what is happening right now
+// first, then the recent breakages, then the normal history (successes
+// included) in chronological order.
 const RECENT_FAILURE_WINDOW = 24 * 60 * 60 * 1000;
 
 function defaultOrder(runs) {
@@ -95,7 +95,7 @@ $('list').addEventListener('click', (e) => {
   if (row) chrome.tabs.create({ url: row.dataset.url });
 });
 
-// Os chips filtram dentro do próprio popup; o dashboard herda o filtro ativo.
+// The chips filter inside the popup itself; the dashboard inherits the active filter.
 $('summary').addEventListener('click', (e) => {
   const chip = e.target.closest('[data-filter]');
   if (!chip) return;

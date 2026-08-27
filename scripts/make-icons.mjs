@@ -1,4 +1,4 @@
-// Gera os ícones PNG da extensão sem dependências externas.
+// Generates the extension's PNG icons without external dependencies.
 // node scripts/make-icons.mjs
 import zlib from 'node:zlib';
 import fs from 'node:fs';
@@ -104,7 +104,7 @@ function render(size) {
       const i = (py * size + px) * 4;
       const alpha = a / n;
       if (alpha > 0) {
-        // desfaz a pré-multiplicação implícita da média
+        // undo the average's implicit premultiplication
         buf[i] = Math.round(r / (a / 255));
         buf[i + 1] = Math.round(g / (a / 255));
         buf[i + 2] = Math.round(b / (a / 255));

@@ -26,7 +26,7 @@ const state = {
   },
 };
 
-// --- carregamento ----------------------------------------------------------
+// --- loading ----------------------------------------------------------
 
 async function load() {
   const [settings, stars, runs, entries, poll] = await Promise.all([
@@ -45,7 +45,7 @@ async function load() {
   render();
 }
 
-// O popup abre o dashboard com um filtro pré-selecionado (ex.: #failure).
+// The popup opens the dashboard with a filter preselected (e.g. #failure).
 let hashApplied = false;
 function applyHash() {
   if (hashApplied) return;
@@ -57,7 +57,7 @@ function applyHash() {
   history.replaceState(null, '', location.pathname);
 }
 
-// --- filtros ---------------------------------------------------------------
+// --- filters ---------------------------------------------------------------
 
 function matchesQuery(run, query) {
   if (!query) return true;
@@ -348,7 +348,7 @@ function renderMeta() {
   $('refresh').innerHTML = `${icon('refresh', poll.running ? 'spin' : '')}<span>Refresh</span>`;
 }
 
-// --- eventos ---------------------------------------------------------------
+// --- events ---------------------------------------------------------------
 
 function bind() {
   $('searchIcon').innerHTML = icon('search');
@@ -456,7 +456,7 @@ async function onResultsClick(e) {
   const row = e.target.closest('[data-run]');
   if (!row) return;
 
-  if (e.target.closest('a[data-act="open"]')) return; // deixa o link agir
+  if (e.target.closest('a[data-act="open"]')) return; // let the link do its thing
 
   if (actionBtn) {
     e.stopPropagation();
@@ -499,7 +499,7 @@ async function refreshNow() {
   await load();
 }
 
-// --- sincronização ---------------------------------------------------------
+// --- syncing ---------------------------------------------------------
 
 let reloadTimer;
 chrome.storage.onChanged.addListener((changes, area) => {

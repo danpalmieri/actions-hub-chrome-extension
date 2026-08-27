@@ -118,6 +118,8 @@ The extension only makes requests to `https://api.github.com` — no telemetry, 
 intermediate server, no other destination whatsoever. "Erase all data", in the
 settings, removes everything.
 
+Full details in [PRIVACY.md](PRIVACY.md).
+
 ## License
 
 [MIT](LICENSE) © Daniel Palmieri

@@ -1,5 +1,5 @@
-// Camada de persistência sobre chrome.storage.local.
-// Chaves: settings | stars | repoIndex | pollState | seen | runs:<owner/repo>
+// Persistence layer on top of chrome.storage.local.
+// Keys: settings | stars | repoIndex | pollState | seen | runs:<owner/repo>
 
 export const RUNS_PREFIX = 'runs:';
 

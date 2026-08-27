@@ -1,5 +1,5 @@
-// Service worker: faz o polling periódico dos workflow runs, mantém o badge
-// atualizado e dispara notificações quando um build quebra (ou volta a passar).
+// Service worker: polls the workflow runs periodically, keeps the badge up to
+// date and fires notifications when a build breaks (or goes back to green).
 
 import * as gh from '../lib/github.js';
 import {
@@ -11,10 +11,10 @@ import { statusOf, isActive, isFailure } from '../lib/format.js';
 
 const ALARM = 'actions-hub-poll';
 const REPO_INDEX_TTL = 30 * 60 * 1000; // 30 min
-const POLL_TIMEOUT = 3 * 60 * 1000;    // trava do lock
+const POLL_TIMEOUT = 3 * 60 * 1000;    // lock timeout
 const CONCURRENCY = 6;
 
-// --- ciclo de vida ---------------------------------------------------------
+// --- lifecycle ---------------------------------------------------------
 
 chrome.runtime.onInstalled.addListener(async (details) => {
   await ensureAlarm();
@@ -78,7 +78,7 @@ async function runAction({ action, repo, runId }) {
   else if (action === 'rerun-all') await gh.rerunRun(token, repo, runId, false);
   else if (action === 'cancel') await gh.cancelRun(token, repo, runId);
   else return { ok: false, error: `Unknown action: ${action}` };
-  // dá um respiro para o GitHub registrar a mudança antes de reconsultar
+  // give GitHub a moment to register the change before querying again
   setTimeout(() => poll({ reason: 'after-action', force: true }), 2500);
   return { ok: true };
 }
@@ -136,7 +136,7 @@ async function resolveTrackedRepos(settings) {
     .filter((r) => !r.archived)
     .slice(0, Math.max(1, Number(settings.autoTrackCount) || 30))
     .map((r) => r.fullName);
-  // repositórios marcados manualmente entram sempre, mesmo no modo automático
+  // manually checked repositories are always included, even in automatic mode
   return [...new Set([...settings.trackedRepos, ...auto])];
 }
 
@@ -212,7 +212,7 @@ export async function poll({ reason = 'alarm', force = false } = {}) {
         error: lastError,
       });
       if (err instanceof gh.GitHubError && (err.status === 401 || err.status === 403)) {
-        throw err; // aborta o ciclo: token inválido ou rate limit
+        throw err; // abort the cycle: invalid token or rate limit
       }
     }
   }).catch((err) => {
@@ -245,13 +245,13 @@ function diffForNotifications(previousRuns, nextRuns, settings, stars) {
     const wasActive = before ? isActive(before) : false;
     const changed = !before || before.conclusion !== run.conclusion || before.status !== run.status;
     if (!changed) continue;
-    // só interessa a transição para um estado final
+    // only the transition into a final state matters
     if (before && !wasActive) continue;
 
     if (status.key === 'failure' && settings.notifications.onFailure) {
       out.push({ run, kind: 'failure' });
     } else if (status.key === 'success' && settings.notifications.onFixed && before) {
-      // "voltou a passar": houve uma falha anterior no mesmo workflow/branch
+      // "back to green": there was an earlier failure on the same workflow/branch
       const hadFailure = previousRuns.some(
         (r) => r.workflow === run.workflow && r.branch === run.branch && r.id !== run.id && isFailure(r),
       );
@@ -281,7 +281,7 @@ async function recordFailures(notifications) {
 
 async function fireNotifications(notifications, settings) {
   if (!settings.notifications.enabled || !notifications.length) return;
-  // evita avalanche de toasts
+  // avoid a toast avalanche
   const list = notifications.slice(0, 5);
   for (const { run, kind } of list) {
     const id = `run-${run.id}-${kind}`;
@@ -296,7 +296,7 @@ async function fireNotifications(notifications, settings) {
         priority: failed ? 2 : 0,
       });
       await chrome.storage.session.set({ [`notif:${id}`]: run.url });
-    } catch { /* notificações podem estar bloqueadas pelo SO */ }
+    } catch { /* notifications may be blocked by the OS */ }
   }
   if (notifications.length > list.length) {
     chrome.notifications.create(`batch-${Date.now()}`, {

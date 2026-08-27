@@ -1,5 +1,5 @@
-// Ícones SVG desenhados à mão (16x16, traço de 1.8) para manter consistência
-// visual sem depender de assets externos.
+// Hand-drawn SVG icons (16x16, 1.8 stroke) to keep the visuals consistent
+// without depending on external assets.
 
 const PATHS = {
   check: '<path d="M13.2 4.6 6.6 11.4 2.8 7.6" />',

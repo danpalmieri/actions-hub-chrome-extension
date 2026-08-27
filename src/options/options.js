@@ -73,7 +73,7 @@ $('saveToken').addEventListener('click', async () => {
   }
 });
 
-// --- repositórios ----------------------------------------------------------
+// --- repositories ----------------------------------------------------------
 
 async function loadRepos() {
   $('repos').innerHTML = '<div class="repo-empty">Loading repositories…</div>';
@@ -121,7 +121,7 @@ $('repos').addEventListener('change', async (e) => {
   await chrome.runtime.sendMessage({ type: 'poll' });
 });
 
-// --- demais preferências ---------------------------------------------------
+// --- remaining preferences ---------------------------------------------------
 
 const simpleBindings = [
   ['autoTrack', (el) => ({ autoTrack: el.checked })],
