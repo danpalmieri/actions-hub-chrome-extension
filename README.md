@@ -1,119 +1,119 @@
-# Actions Hub — dashboard do GitHub Actions para Chrome
+# Actions Hub — a GitHub Actions dashboard for Chrome
 
-Extensão Chrome (Manifest V3) que reúne os **workflow runs de todos os seus
-repositórios** em um único painel, sem precisar abrir a aba Actions de cada repo.
+A Chrome extension (Manifest V3) that gathers the **workflow runs from all of your
+repositories** into a single panel, so you don't have to open the Actions tab of
+each repo.
 
-![status](https://img.shields.io/badge/manifest-v3-blue) ![build](https://img.shields.io/badge/build-sem%20bundler-green)
+![status](https://img.shields.io/badge/manifest-v3-blue) ![build](https://img.shields.io/badge/build-no%20bundler-green)
 
-## O que ela faz
+## What it does
 
-- **Visão única** de tudo que está rodando, na fila, falhando ou passando na sua
-  org e nos seus repos pessoais.
-- **Filtros** por status, repositório e workflow (clique para focar, `Cmd/Ctrl` +
-  clique para multi-seleção).
-- **Favoritos** — marque repositórios e workflows críticos com estrela; eles sobem
-  no topo das listas e podem virar o único alvo das notificações.
-- **Busca** instantânea em repo, workflow, branch, mensagem de commit, autor, SHA,
-  evento e número do run.
-- **Notificações do sistema** quando um build quebra — e, opcionalmente, quando
-  volta a passar.
-- **Badge no ícone** com o número de falhas novas (vermelho) ou de runs ativos
-  (amarelo).
-- **Ações rápidas** direto da lista: re-executar os jobs que falharam, cancelar um
-  run em andamento, abrir no GitHub.
-- **Popup** compacto com o resumo e o que precisa de atenção.
-- Tema claro/escuro, seguindo o sistema por padrão.
+- **Single view** of everything running, queued, failing or passing across your
+  org and your personal repos.
+- **Filters** by status, repository and workflow (click to focus, `Cmd/Ctrl` +
+  click for multi-selection).
+- **Favorites** — star critical repositories and workflows; they move to the top
+  of the lists and can become the only target of notifications.
+- **Instant search** across repo, workflow, branch, commit message, author, SHA,
+  event and run number.
+- **System notifications** when a build breaks — and, optionally, when it goes
+  back to green.
+- **Icon badge** with the number of new failures (red) or active runs (yellow).
+- **Quick actions** straight from the list: re-run failed jobs, cancel a run in
+  progress, open it on GitHub.
+- **Compact popup** with the summary and whatever needs attention.
+- Light/dark theme, following the system by default.
 
-## Instalação (modo desenvolvedor)
+## Installation (developer mode)
 
-1. Abra `chrome://extensions/`.
-2. Ative **Modo do desenvolvedor** (canto superior direito).
-3. Clique em **Carregar sem compactação** e selecione esta pasta.
-4. A tela de configurações abre sozinha na primeira instalação.
+1. Open `chrome://extensions/`.
+2. Enable **Developer mode** (top-right corner).
+3. Click **Load unpacked** and select this folder.
+4. The settings screen opens by itself on first install.
 
-Não há build: o código é ES modules puro, carregado direto pelo Chrome.
+There is no build step: the code is plain ES modules, loaded directly by Chrome.
 
-## Configuração
+## Setup
 
-1. Crie um **Personal Access Token (classic)** em
+1. Create a **Personal Access Token (classic)** at
    [github.com/settings/tokens](https://github.com/settings/tokens/new?scopes=repo&description=Actions%20Hub)
-   com o escopo `repo` (ou só `public_repo` se você monitora apenas repositórios
-   públicos). Para tokens *fine-grained*, conceda a permissão **Actions: read**
-   (e **read/write** se quiser usar os botões de re-executar/cancelar).
-2. Cole o token na tela de configurações e clique em **Salvar e validar**.
-3. Escolha os repositórios: por padrão a extensão acompanha automaticamente os
-   30 repositórios com push mais recente. Você também pode marcar repositórios
-   fixos — eles são sempre monitorados.
+   with the `repo` scope (or just `public_repo` if you only monitor public
+   repositories). For *fine-grained* tokens, grant the **Actions: read**
+   permission (and **read/write** if you want to use the re-run/cancel buttons).
+2. Paste the token into the settings screen and click **Save and validate**.
+3. Pick the repositories: by default the extension automatically tracks the 30
+   most recently pushed repositories. You can also pin repositories — those are
+   always monitored.
 
-Se sua organização usa **SAML SSO**, autorize o token para a org na página de
-tokens do GitHub, senão a API responde 403 nos repositórios privados dela.
+If your organization uses **SAML SSO**, authorize the token for the org on
+GitHub's token page, otherwise the API answers 403 for its private repositories.
 
-## Como funciona o polling
+## How polling works
 
-Um `chrome.alarms` dispara a cada N minutos (padrão: 2) e o service worker
-consulta `GET /repos/{owner}/{repo}/actions/runs` de cada repositório monitorado,
-com no máximo 6 requisições simultâneas.
+A `chrome.alarms` fires every N minutes (default: 2) and the service worker
+queries `GET /repos/{owner}/{repo}/actions/runs` for each monitored repository,
+with at most 6 concurrent requests.
 
-Cada resposta guarda o `ETag`; a requisição seguinte manda `If-None-Match`, e o
-GitHub responde `304 Not Modified` — **que não consome o rate limit** de 5.000
-req/h. Na prática, 30 repositórios a cada 2 minutos custa bem menos do que o
-limite, e o consumo restante aparece no canto superior direito do dashboard.
+Each response stores the `ETag`; the next request sends `If-None-Match`, and
+GitHub answers `304 Not Modified` — **which does not consume the rate limit** of
+5,000 req/h. In practice, 30 repositories every 2 minutes costs far less than the
+limit, and the remaining budget is shown in the top-right corner of the dashboard.
 
-## Atalhos
+## Shortcuts
 
-| Atalho | Ação |
+| Shortcut | Action |
 | --- | --- |
-| `Alt` + `Shift` + `A` | Abre o dashboard (configurável em `chrome://extensions/shortcuts`) |
-| `/` | Foca a busca |
-| `Esc` | Limpa a busca |
-| `R` | Atualiza agora |
-| `Cmd/Ctrl` + clique numa facet | Adiciona/remove da seleção múltipla |
+| `Alt` + `Shift` + `A` | Open the dashboard (configurable at `chrome://extensions/shortcuts`) |
+| `/` | Focus the search box |
+| `Esc` | Clear the search |
+| `R` | Refresh now |
+| `Cmd/Ctrl` + click on a facet | Add/remove from the multi-selection |
 
-## Estrutura
+## Structure
 
 ```
 manifest.json
-icons/                  ícones gerados por scripts/make-icons.mjs
+icons/                  icons generated by scripts/make-icons.mjs
 src/
   lib/
-    github.js           cliente REST (ETag, paginação, rate limit, erros)
-    state.js            persistência em chrome.storage.local
-    format.js           status, tempo relativo, duração, tema
-    icons.js            ícones SVG inline
+    github.js           REST client (ETag, pagination, rate limit, errors)
+    state.js            persistence in chrome.storage.local
+    format.js           status, relative time, duration, theme
+    icons.js            inline SVG icons
   background/
-    service-worker.js   polling, diff de status, notificações, badge
-  dashboard/            painel principal (filtros, busca, favoritos, ações)
-  popup/                resumo rápido no ícone da extensão
-  options/              token, repositórios, notificações, aparência
-  ui/theme.css          tokens de design compartilhados
-dev/                    preview das telas fora do Chrome (dados falsos)
-scripts/make-icons.mjs  gerador de PNG sem dependências
+    service-worker.js   polling, status diffing, notifications, badge
+  dashboard/            main panel (filters, search, favorites, actions)
+  popup/                quick summary on the extension icon
+  options/              token, repositories, notifications, appearance
+  ui/theme.css          shared design tokens
+dev/                    preview of the screens outside Chrome (fake data)
+scripts/make-icons.mjs  dependency-free PNG generator
 ```
 
-### Rodando o preview das telas
+### Running the screen preview
 
-Útil para mexer em CSS sem recarregar a extensão:
+Handy for tweaking CSS without reloading the extension:
 
 ```bash
 python3 -m http.server 8777
 # http://localhost:8777/dev/preview.html          (dashboard)
-# http://localhost:8777/dev/preview-options.html  (configurações)
+# http://localhost:8777/dev/preview-options.html  (settings)
 # http://localhost:8777/dev/preview-popup.html    (popup)
 ```
 
-`dev/mock-chrome.js` substitui as APIs `chrome.*` por um stub com dados fictícios.
-A pasta `dev/` não é referenciada pelo manifest e pode ser apagada antes de
-publicar.
+`dev/mock-chrome.js` replaces the `chrome.*` APIs with a stub backed by fake data.
+The `dev/` folder is not referenced by the manifest and can be deleted before
+publishing.
 
-### Regerando os ícones
+### Regenerating the icons
 
 ```bash
 node scripts/make-icons.mjs
 ```
 
-## Privacidade
+## Privacy
 
-O token e o cache de runs ficam apenas em `chrome.storage.local`, neste navegador.
-A extensão só faz requisições para `https://api.github.com` — não há telemetria,
-servidor intermediário nem qualquer outro destino. "Apagar todos os dados", nas
-configurações, remove tudo.
+The token and the run cache live only in `chrome.storage.local`, in this browser.
+The extension only makes requests to `https://api.github.com` — no telemetry, no
+intermediate server, no other destination whatsoever. "Erase all data", in the
+settings, removes everything.
