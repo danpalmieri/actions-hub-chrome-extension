@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Actions Hub — Configurações</title>
+  <link rel="icon" href="../../icons/icon32.png" />
+  <link rel="stylesheet" href="../ui/theme.css" />
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="o-head">
+      <img src="../../icons/icon128.png" alt="" width="40" height="40" />
+      <div>
+        <h1>Actions Hub</h1>
+        <p>Monitore os workflow runs do GitHub Actions de todos os seus repositórios em um só lugar.</p>
+      </div>
+      <button id="openDash" class="primary">Abrir dashboard</button>
+    </header>
+
+    <section class="card">
+      <h2>1. Token de acesso</h2>
+      <p class="muted">
+        Crie um <b>Personal Access Token (classic)</b> com o escopo <code>repo</code>
+        (ou apenas <code>public_repo</code> se você só monitora repositórios públicos).
+        O token fica salvo apenas neste navegador e é usado só para chamar
+        <code>api.github.com</code>.
+        <a href="https://github.com/settings/tokens/new?scopes=repo&description=Actions%20Hub" target="_blank" rel="noreferrer">Criar token no GitHub →</a>
+      </p>
+      <div class="row">
+        <input id="token" type="password" placeholder="ghp_… ou github_pat_…" autocomplete="off" spellcheck="false" />
+        <button id="toggleToken" class="ghost" title="Mostrar/ocultar">👁</button>
+        <button id="saveToken" class="primary">Salvar e validar</button>
+      </div>
+      <div id="tokenStatus" class="status"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Repositórios monitorados</h2>
+      <label class="check">
+        <input type="checkbox" id="autoTrack" />
+        <span>Monitorar automaticamente os repositórios com push mais recente</span>
+      </label>
+      <div class="row indent">
+        <label for="autoCount" class="muted">Quantidade:</label>
+        <input id="autoCount" type="number" min="1" max="150" step="1" />
+        <span class="muted">repositórios (mais push recente primeiro)</span>
+      </div>
+
+      <div class="repo-picker">
+        <div class="row">
+          <input id="repoFilter" type="search" placeholder="Filtrar repositórios…" />
+          <button id="reloadRepos">Recarregar lista</button>
+          <span id="repoCount" class="muted"></span>
+        </div>
+        <div id="repos" class="repo-list"></div>
+        <p class="muted small">
+          Repositórios marcados aqui são sempre monitorados, mesmo com o modo automático ligado.
+          Cada repositório custa 1 requisição por ciclo — respostas sem mudança (304) não consomem
+          o rate limit de 5.000 req/h.
+        </p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Atualização e notificações</h2>
+      <div class="row">
+        <label for="pollMinutes">Verificar a cada</label>
+        <select id="pollMinutes">
+          <option value="1">1 minuto</option>
+          <option value="2">2 minutos</option>
+          <option value="5">5 minutos</option>
+          <option value="10">10 minutos</option>
+          <option value="15">15 minutos</option>
+          <option value="30">30 minutos</option>
+        </select>
+        <label for="runsPerRepo">Runs por repositório</label>
+        <select id="runsPerRepo">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+      </div>
+      <label class="check"><input type="checkbox" id="notifEnabled" /><span>Ativar notificações do sistema</span></label>
+      <label class="check indent"><input type="checkbox" id="notifFailure" /><span>Avisar quando um build <b class="s-failure">falhar</b></span></label>
+      <label class="check indent"><input type="checkbox" id="notifFixed" /><span>Avisar quando um build <b class="s-success">voltar a passar</b></span></label>
+      <label class="check indent"><input type="checkbox" id="notifStarred" /><span>Somente para repositórios/workflows favoritos</span></label>
+    </section>
+
+    <section class="card">
+      <h2>4. Aparência</h2>
+      <div class="row">
+        <label for="theme">Tema</label>
+        <select id="theme">
+          <option value="system">Seguir o sistema</option>
+          <option value="dark">Escuro</option>
+          <option value="light">Claro</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="card danger">
+      <h2>Dados locais</h2>
+      <p class="muted">Remove token, favoritos, filtros e o cache de runs deste navegador.</p>
+      <button id="clearData">Apagar todos os dados</button>
+      <span id="clearStatus" class="status"></span>
+    </section>
+
+    <footer class="o-foot">
+      Atalho: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> abre o dashboard ·
+      <a href="#" id="shortcuts">alterar atalho</a>
+    </footer>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>
