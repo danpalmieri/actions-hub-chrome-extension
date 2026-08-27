@@ -4,7 +4,7 @@ A Chrome extension (Manifest V3) that gathers the **workflow runs from all of yo
 repositories** into a single panel, so you don't have to open the Actions tab of
 each repo.
 
-![status](https://img.shields.io/badge/manifest-v3-blue) ![build](https://img.shields.io/badge/build-no%20bundler-green)
+![status](https://img.shields.io/badge/manifest-v3-blue) ![build](https://img.shields.io/badge/build-no%20bundler-green) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## What it does
 
@@ -117,3 +117,7 @@ The token and the run cache live only in `chrome.storage.local`, in this browser
 The extension only makes requests to `https://api.github.com` — no telemetry, no
 intermediate server, no other destination whatsoever. "Erase all data", in the
 settings, removes everything.
+
+## License
+
+[MIT](LICENSE) © Daniel Palmieri
