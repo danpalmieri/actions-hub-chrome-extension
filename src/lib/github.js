@@ -1,7 +1,18 @@
 // Minimal GitHub REST API client, with ETag support (304 responses do not
 // consume the rate limit) and workflow run normalization.
 
-const API = 'https://api.github.com';
+// Empty host = github.com; anything else is a GitHub Enterprise Server hostname.
+export function apiBase(host) {
+  return host ? `https://${host}/api/v3` : 'https://api.github.com';
+}
+
+// Accepts "ghe.example.com", "https://ghe.example.com/" or a full URL; returns "" for github.com.
+export function normalizeHost(input) {
+  const raw = String(input || '').trim();
+  if (!raw) return '';
+  const host = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).host.toLowerCase();
+  return host === 'github.com' || host === 'api.github.com' ? '' : host;
+}
 
 export class GitHubError extends Error {
   constructor(message, status, body) {
@@ -15,8 +26,13 @@ export class GitHubError extends Error {
 const num = (v) => (v == null || v === '' ? null : Number(v));
 
 export async function request(pathOrUrl, options = {}) {
-  const { token, etag, method = 'GET', body, accept = 'application/vnd.github+json' } = options;
-  const url = pathOrUrl.startsWith('http') ? pathOrUrl : API + pathOrUrl;
+  const { token, host, etag, method = 'GET', body, accept = 'application/vnd.github+json' } = options;
+  const base = apiBase(host);
+  const url = pathOrUrl.startsWith('http') ? pathOrUrl : base + pathOrUrl;
+  // Link-header URLs come from the server; never send the token to another origin
+  if (new URL(url).origin !== new URL(base).origin) {
+    throw new GitHubError(`Refusing to send the token to ${new URL(url).origin}.`, 0, null);
+  }
 
   const headers = { Accept: accept, 'X-GitHub-Api-Version': '2022-11-28' };
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -92,18 +108,19 @@ export async function paginate(path, options = {}, maxPages = 5) {
 
 // --- endpoints -------------------------------------------------------------
 
-export function getUser(token) {
-  return request('/user', { token });
+// Endpoints take `{ token, host }`; the settings object works as-is.
+export function getUser({ token, host }) {
+  return request('/user', { token, host });
 }
 
-export async function listRepos(token, { affiliation, maxPages = 4 } = {}) {
+export async function listRepos({ token, host }, { affiliation, maxPages = 4 } = {}) {
   const q = new URLSearchParams({
     per_page: '100',
     sort: 'pushed',
     direction: 'desc',
     affiliation: affiliation || 'owner,collaborator,organization_member',
   });
-  const { items, rate } = await paginate(`/user/repos?${q}`, { token }, maxPages);
+  const { items, rate } = await paginate(`/user/repos?${q}`, { token, host }, maxPages);
   return {
     rate,
     repos: items.map((r) => ({
@@ -119,20 +136,20 @@ export async function listRepos(token, { affiliation, maxPages = 4 } = {}) {
   };
 }
 
-export async function listRuns(token, fullName, { etag, perPage = 25 } = {}) {
-  const res = await request(`/repos/${fullName}/actions/runs?per_page=${perPage}`, { token, etag });
+export async function listRuns({ token, host }, fullName, { etag, perPage = 25 } = {}) {
+  const res = await request(`/repos/${fullName}/actions/runs?per_page=${perPage}`, { token, host, etag });
   if (res.notModified) return { notModified: true, etag, rate: res.rate, runs: null };
   const runs = (res.data?.workflow_runs || []).map((run) => normalizeRun(run, fullName));
   return { notModified: false, etag: res.etag, rate: res.rate, runs };
 }
 
-export function rerunRun(token, fullName, runId, failedOnly = true) {
+export function rerunRun({ token, host }, fullName, runId, failedOnly = true) {
   const suffix = failedOnly ? 'rerun-failed-jobs' : 'rerun';
-  return request(`/repos/${fullName}/actions/runs/${runId}/${suffix}`, { token, method: 'POST', body: {} });
+  return request(`/repos/${fullName}/actions/runs/${runId}/${suffix}`, { token, host, method: 'POST', body: {} });
 }
 
-export function cancelRun(token, fullName, runId) {
-  return request(`/repos/${fullName}/actions/runs/${runId}/cancel`, { token, method: 'POST', body: {} });
+export function cancelRun({ token, host }, fullName, runId) {
+  return request(`/repos/${fullName}/actions/runs/${runId}/cancel`, { token, host, method: 'POST', body: {} });
 }
 
 export function normalizeRun(run, fullName) {

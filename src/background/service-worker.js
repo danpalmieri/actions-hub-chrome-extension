@@ -71,12 +71,16 @@ async function handleMessage(msg) {
   }
 }
 
-async function runAction({ action, repo, runId }) {
-  const { token } = await getSettings();
-  if (!token) return { ok: false, error: 'No token configured.' };
-  if (action === 'rerun') await gh.rerunRun(token, repo, runId, true);
-  else if (action === 'rerun-all') await gh.rerunRun(token, repo, runId, false);
-  else if (action === 'cancel') await gh.cancelRun(token, repo, runId);
+async function runAction({ action, repo, runId, url }) {
+  const settings = await getSettings();
+  if (!settings.token) return { ok: false, error: 'No token configured.' };
+  // a row rendered before a server switch must not act on the new server
+  if (new URL(url).host !== (settings.host || 'github.com')) {
+    return { ok: false, error: 'This run belongs to a different server. Refresh the dashboard.' };
+  }
+  if (action === 'rerun') await gh.rerunRun(settings, repo, runId, true);
+  else if (action === 'rerun-all') await gh.rerunRun(settings, repo, runId, false);
+  else if (action === 'cancel') await gh.cancelRun(settings, repo, runId);
   else return { ok: false, error: `Unknown action: ${action}` };
   // give GitHub a moment to register the change before querying again
   setTimeout(() => poll({ reason: 'after-action', force: true }), 2500);
@@ -123,8 +127,8 @@ async function mapLimit(items, limit, worker) {
 async function refreshRepoIndex(settings, force = false) {
   const index = await getRepoIndex();
   if (!force && index.repos.length && Date.now() - index.fetchedAt < REPO_INDEX_TTL) return index;
-  const { repos } = await gh.listRepos(settings.token, { affiliation: settings.affiliation });
-  return setRepoIndex(repos);
+  const { repos } = await gh.listRepos(settings, { affiliation: settings.affiliation });
+  return setRepoIndex(repos, settings.host);
 }
 
 async function resolveTrackedRepos(settings) {
@@ -184,13 +188,13 @@ export async function poll({ reason = 'alarm', force = false } = {}) {
   await mapLimit(repos, CONCURRENCY, async (fullName) => {
     const previous = await getRepoRuns(fullName);
     try {
-      const res = await gh.listRuns(settings.token, fullName, {
+      const res = await gh.listRuns(settings, fullName, {
         etag: previous?.etag,
         perPage: settings.runsPerRepo,
       });
       if (res.rate) rate = res.rate;
       if (res.notModified) {
-        await setRepoRuns(fullName, { ...previous, fetchedAt: Date.now(), error: null });
+        await setRepoRuns(fullName, { ...previous, fetchedAt: Date.now(), error: null }, settings.host);
         return;
       }
       if (previous?.runs) {
@@ -202,7 +206,7 @@ export async function poll({ reason = 'alarm', force = false } = {}) {
         fetchedAt: Date.now(),
         error: null,
         firstSync: !previous,
-      });
+      }, settings.host);
     } catch (err) {
       errors++;
       lastError = String(err.message || err);
@@ -210,7 +214,7 @@ export async function poll({ reason = 'alarm', force = false } = {}) {
         ...(previous || { runs: [] }),
         fetchedAt: Date.now(),
         error: lastError,
-      });
+      }, settings.host);
       if (err instanceof gh.GitHubError && (err.status === 401 || err.status === 403)) {
         throw err; // abort the cycle: invalid token or rate limit
       }
@@ -219,6 +223,11 @@ export async function poll({ reason = 'alarm', force = false } = {}) {
     lastError = String(err.message || err);
   });
 
+  // the user switched servers mid-poll: these results belong to the old one
+  if ((await getSettings()).host !== settings.host) {
+    await setPollState({ running: false });
+    return { ok: false, error: 'server changed' };
+  }
   await pruneRuns(repos);
   await recordFailures(notifications);
   await fireNotifications(notifications, settings);

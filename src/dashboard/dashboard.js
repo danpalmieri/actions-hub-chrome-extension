@@ -479,6 +479,7 @@ async function onResultsClick(e) {
       action: act === 'cancel' ? 'cancel' : 'rerun',
       repo,
       runId,
+      url: row.dataset.url,
     });
     state.busy.delete(runId);
     if (!res?.ok) {

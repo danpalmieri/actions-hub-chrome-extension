@@ -4,6 +4,7 @@
 export const RUNS_PREFIX = 'runs:';
 
 export const DEFAULT_SETTINGS = {
+  host: '', // '' = github.com, otherwise a GitHub Enterprise Server hostname
   token: '',
   login: '',
   avatar: '',
@@ -69,32 +70,36 @@ export function workflowKey(run) {
   return `${run.repo}::${run.workflow}`;
 }
 
+// Caches are tagged with the server they came from, so a poll still in flight
+// when the user switches servers cannot surface the old server's data.
+const sameHost = (entry, settings) => (entry?.host ?? '') === (settings?.host ?? '');
+
 export async function getRepoIndex() {
-  const { repoIndex } = await local.get('repoIndex');
-  return repoIndex || { repos: [], fetchedAt: 0 };
+  const { repoIndex, settings } = await local.get(['repoIndex', 'settings']);
+  return repoIndex && sameHost(repoIndex, settings) ? repoIndex : { repos: [], fetchedAt: 0 };
 }
 
-export async function setRepoIndex(repos) {
-  const repoIndex = { repos, fetchedAt: Date.now() };
+export async function setRepoIndex(repos, host) {
+  const repoIndex = { repos, fetchedAt: Date.now(), host };
   await local.set({ repoIndex });
   return repoIndex;
 }
 
 export async function getRepoRuns(fullName) {
   const key = RUNS_PREFIX + fullName;
-  const data = await local.get(key);
-  return data[key] || null;
+  const { [key]: entry, settings } = await local.get([key, 'settings']);
+  return entry && sameHost(entry, settings) ? entry : null;
 }
 
-export async function setRepoRuns(fullName, entry) {
-  await local.set({ [RUNS_PREFIX + fullName]: entry });
+export async function setRepoRuns(fullName, entry, host) {
+  await local.set({ [RUNS_PREFIX + fullName]: { ...entry, host } });
 }
 
 export async function getAllRunEntries() {
   const all = await local.get(null);
   const out = {};
   for (const [key, value] of Object.entries(all)) {
-    if (key.startsWith(RUNS_PREFIX)) out[key.slice(RUNS_PREFIX.length)] = value;
+    if (key.startsWith(RUNS_PREFIX) && sameHost(value, all.settings)) out[key.slice(RUNS_PREFIX.length)] = value;
   }
   return out;
 }
