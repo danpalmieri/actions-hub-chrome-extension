@@ -11,7 +11,8 @@ extension does with your data.
 Actions Hub has no backend. There is no server operated by the developer, no
 analytics, no telemetry, and no third party receives your data. Everything the
 extension stores stays inside your own browser, and the only network destination
-it ever contacts is `https://api.github.com`.
+it ever contacts is `https://api.github.com` (or, if you configure one, your own
+GitHub Enterprise Server host).
 
 ## What the extension stores
 
@@ -31,7 +32,8 @@ notification until you click it. That data is discarded when the browser closes.
 
 ## What is sent, and where
 
-The extension makes requests to **`https://api.github.com` only**. Those requests
+The extension makes requests only to `https://api.github.com`, or to the
+GitHub Enterprise Server host you enter in the settings instead. Those requests
 carry your Personal Access Token in the `Authorization` header, as the GitHub API
 requires. They are used to:
 
@@ -50,7 +52,8 @@ to any analytics service, or to any other host.
 - It does not collect health, financial, location, or authentication data beyond
   the GitHub token you enter yourself.
 - It does not read, monitor, or interact with the web pages you visit. It has no
-  content scripts and requests no host permission other than `api.github.com`.
+  content scripts and requests no host permission other than `api.github.com`,
+  plus — only if you configure one — your GitHub Enterprise Server host.
 - It does not read your browsing history, bookmarks, cookies, or saved passwords.
 - It does not use analytics, tracking pixels, fingerprinting, or advertising.
 - It does not sell or transfer your data to anyone, for any purpose.
@@ -64,7 +67,8 @@ to any analytics service, or to any other host.
 | `storage`, `unlimitedStorage` | Save your token, preferences and the run cache locally |
 | `alarms` | Schedule the periodic check of the GitHub API |
 | `notifications` | Show a desktop notification when a build breaks or recovers |
-| `https://api.github.com/*` | The single host the extension is allowed to contact |
+| `https://api.github.com/*` | The default host the extension is allowed to contact |
+| Optional `https://*/*` | Requested at runtime, and granted only for each GitHub Enterprise Server host you enter |
 
 ## Data retention and deletion
 
@@ -76,7 +80,8 @@ erase all of it at any time:
 - remove the extension from `chrome://extensions/`, which deletes its storage.
 
 To revoke the extension's access to GitHub independently, delete the Personal
-Access Token at [github.com/settings/tokens](https://github.com/settings/tokens).
+Access Token at [github.com/settings/tokens](https://github.com/settings/tokens)
+(or the same page on your GitHub Enterprise Server).
 
 ## Third parties
 

@@ -5,6 +5,7 @@
   "description": "All your GitHub Actions workflow runs in one dashboard: filters, favorites, search and build-failure notifications.",
   "permissions": ["storage", "alarms", "notifications", "unlimitedStorage"],
   "host_permissions": ["https://api.github.com/*"],
+  "optional_host_permissions": ["https://*/*"],
   "background": {
     "service_worker": "src/background/service-worker.js",
     "type": "module"

@@ -89,5 +89,6 @@
     },
     tabs: { query: (_q, cb) => cb([]), create: ({ url }) => window.open(url), update: () => {} },
     windows: { update: () => {} },
+    permissions: { request: async () => true },
   };
 })();

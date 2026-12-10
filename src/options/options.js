@@ -1,5 +1,5 @@
 import * as gh from '../lib/github.js';
-import { getSettings, saveSettings, getRepoIndex, setRepoIndex, clearAllData } from '../lib/state.js';
+import { getSettings, saveSettings, getRepoIndex, setRepoIndex, pruneRuns, setSeen, clearAllData } from '../lib/state.js';
 import { relativeTime, escapeHtml, applyTheme } from '../lib/format.js';
 
 const $ = (id) => document.getElementById(id);
@@ -13,6 +13,8 @@ async function init() {
   applyTheme(settings.theme);
   tracked = new Set(settings.trackedRepos);
 
+  $('host').value = settings.host;
+  updateTokenLink();
   $('token').value = settings.token;
   $('autoTrack').checked = settings.autoTrack;
   $('autoCount').value = settings.autoTrackCount;
@@ -43,22 +45,58 @@ function setStatus(id, kind, html) {
 
 // --- token -----------------------------------------------------------------
 
+function updateTokenLink() {
+  let host = '';
+  try { host = gh.normalizeHost($('host').value); } catch { /* keep github.com while typing */ }
+  $('tokenLink').href = `https://${host || 'github.com'}/settings/tokens/new?scopes=repo&description=Actions%20Hub`;
+}
+
+$('host').addEventListener('input', updateTokenLink);
+
 $('toggleToken').addEventListener('click', () => {
   $('token').type = $('token').type === 'password' ? 'text' : 'password';
 });
 
 $('saveToken').addEventListener('click', async () => {
+  let host;
+  try {
+    host = gh.normalizeHost($('host').value);
+  } catch {
+    setStatus('tokenStatus', 'err', 'Invalid server hostname.');
+    return;
+  }
   const token = $('token').value.trim();
+  const hostChanged = host !== settings.host;
+  // the field is pre-filled with the saved token, which belongs to the previous server
+  if (hostChanged && token && token === settings.token) {
+    $('token').value = '';
+    setStatus('tokenStatus', 'err',
+      `Enter a token for <code>${escapeHtml(host || 'github.com')}</code>; the saved token belongs to the previous server.`);
+    return;
+  }
+  // must start inside the click's user gesture, before any await; a port-less pattern matches any port
+  const granted = host && token
+    ? chrome.permissions.request({ origins: [`https://${new URL(`https://${host}`).hostname}/*`] })
+    : true;
+
   if (!token) {
-    settings = await saveSettings({ token: '', login: '', avatar: '' });
+    settings = await saveSettings({ host, token: '', login: '', avatar: '', ...(hostChanged && { trackedRepos: [] }) });
+    if (hostChanged) await resetServerData();
     setStatus('tokenStatus', '', 'Token removed.');
+    return;
+  }
+  if (!(await granted)) {
+    setStatus('tokenStatus', 'err', `Permission to contact <code>${escapeHtml(host)}</code> was denied.`);
     return;
   }
   setStatus('tokenStatus', '', 'Validating…');
   try {
-    const res = await gh.getUser(token);
+    const res = await gh.getUser({ token, host });
     const scopes = res.scopes;
-    settings = await saveSettings({ token, login: res.data.login, avatar: res.data.avatar_url });
+    settings = await saveSettings({
+      host, token, login: res.data.login, avatar: res.data.avatar_url, ...(hostChanged && { trackedRepos: [] }),
+    });
+    if (hostChanged) await resetServerData();
     const scopeNote = scopes === null
       ? ' (fine-grained token — make sure the <code>Actions: read</code> permission is granted)'
       : scopes.includes('repo') || scopes.includes('public_repo')
@@ -73,14 +111,24 @@ $('saveToken').addEventListener('click', async () => {
   }
 });
 
+// Repositories, cached runs and unseen failures from the previous server no longer apply.
+async function resetServerData() {
+  await setSeen({ failures: [] });
+  await setRepoIndex([], settings.host);
+  await pruneRuns([]);
+  repos = [];
+  tracked = new Set();
+  renderRepos();
+}
+
 // --- repositories ----------------------------------------------------------
 
 async function loadRepos() {
   $('repos').innerHTML = '<div class="repo-empty">Loading repositories…</div>';
   try {
-    const res = await gh.listRepos(settings.token, { affiliation: settings.affiliation });
+    const res = await gh.listRepos(settings, { affiliation: settings.affiliation });
     repos = res.repos;
-    await setRepoIndex(repos);
+    await setRepoIndex(repos, settings.host);
     renderRepos();
   } catch (err) {
     $('repos').innerHTML = `<div class="repo-empty">${escapeHtml(err.message || String(err))}</div>`;

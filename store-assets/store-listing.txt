@@ -64,8 +64,9 @@ Actions Hub has no backend. There is no server run by the developer, no
 analytics and no telemetry, and no third party receives anything.
 
 Your token, your preferences and the cached runs live in your browser's local
-storage and nowhere else. The only host the extension is allowed to contact is
-api.github.com — it requests no other host permission and injects no content
+storage and nowhere else. The only host the extension contacts is
+api.github.com, or the GitHub Enterprise Server host you configure (asked for
+at runtime) — it requests no other host permission and injects no content
 script, so it never sees the pages you browse.
 
 "Erase all data" in the settings removes everything, and uninstalling the
@@ -131,8 +132,13 @@ notifications
 
 Host permission — https://api.github.com/*
   The GitHub REST API is the single source of all the data the extension shows,
-  and the only host it contacts. It is used to read the user's repositories and
+  and the default host it contacts. It is used to read the user's repositories and
   workflow runs, and to re-run or cancel a run when the user clicks the button.
+
+Optional host permission — https://*/*
+  Requested at runtime only when the user enters a GitHub Enterprise Server
+  hostname, and granted only for each host entered. It is used exactly like
+  api.github.com, against that server's /api/v3 endpoint.
 
 Remote code
   No. All code is contained in the package.
@@ -152,5 +158,6 @@ The three certification checkboxes can all be checked:
 
 Note: the GitHub token the user enters is authentication information, but it
 never leaves the user's browser except in the Authorization header of requests
-to api.github.com, which is the API it authenticates against. Nothing is
+to api.github.com (or the user's own GitHub Enterprise Server), which is the
+API it authenticates against. Nothing is
 transmitted to the developer or to any third party.

@@ -19,13 +19,21 @@
     </header>
 
     <section class="card">
-      <h2>1. Access token</h2>
+      <h2>1. Server and access token</h2>
+      <p class="muted">
+        Leave the server empty for <b>github.com</b>, or enter your
+        <b>GitHub Enterprise Server</b> hostname (e.g. <code>github.example.com</code>);
+        Chrome will ask for permission to contact it.
+      </p>
+      <div class="row">
+        <input id="host" type="text" placeholder="github.com" autocomplete="off" spellcheck="false" />
+      </div>
       <p class="muted">
         Create a <b>Personal Access Token (classic)</b> with the <code>repo</code> scope
         (or just <code>public_repo</code> if you only monitor public repositories).
         The token is stored in this browser only and is used solely to call
-        <code>api.github.com</code>.
-        <a href="https://github.com/settings/tokens/new?scopes=repo&description=Actions%20Hub" target="_blank" rel="noreferrer">Create a token on GitHub →</a>
+        the GitHub API of the server above.
+        <a id="tokenLink" href="https://github.com/settings/tokens/new?scopes=repo&description=Actions%20Hub" target="_blank" rel="noreferrer">Create a token on GitHub →</a>
       </p>
       <div class="row">
         <input id="token" type="password" placeholder="ghp_… or github_pat_…" autocomplete="off" spellcheck="false" />

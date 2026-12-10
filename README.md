@@ -54,8 +54,12 @@ There is no build step: the code is plain ES modules, loaded directly by Chrome.
    with the `repo` scope (or just `public_repo` if you only monitor public
    repositories). For *fine-grained* tokens, grant the **Actions: read**
    permission (and **read/write** if you want to use the re-run/cancel buttons).
-2. Paste the token into the settings screen and click **Save and validate**.
-3. Pick the repositories: by default the extension automatically tracks the 30
+2. On **GitHub Enterprise Server**, enter your server's hostname (for example
+   `github.example.com`) in the settings screen and create the token at
+   `https://<your-host>/settings/tokens`. Chrome asks once for permission to
+   contact that host; the API is reached at `https://<your-host>/api/v3`.
+3. Paste the token into the settings screen and click **Save and validate**.
+4. Pick the repositories: by default the extension automatically tracks the 30
    most recently pushed repositories. You can also pin repositories — those are
    always monitored.
 
@@ -149,7 +153,8 @@ CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 ## Privacy
 
 The token and the run cache live only in `chrome.storage.local`, in this browser.
-The extension only makes requests to `https://api.github.com` — no telemetry, no
+The extension only makes requests to `https://api.github.com`, or to the GitHub
+Enterprise Server host you configure — no telemetry, no
 intermediate server, no other destination whatsoever. "Erase all data", in the
 settings, removes everything.
 
