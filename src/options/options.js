@@ -124,13 +124,16 @@ async function resetServerData() {
 // --- repositories ----------------------------------------------------------
 
 async function loadRepos() {
+  const conn = settings; // a server switch replaces `settings` while this request is in flight
   $('repos').innerHTML = '<div class="repo-empty">Loading repositories…</div>';
   try {
-    const res = await gh.listRepos(settings, { affiliation: settings.affiliation });
+    const res = await gh.listRepos(conn, { affiliation: conn.affiliation });
+    if (settings.host !== conn.host) return;
     repos = res.repos;
-    await setRepoIndex(repos, settings.host);
+    await setRepoIndex(repos, conn.host);
     renderRepos();
   } catch (err) {
+    if (settings.host !== conn.host) return;
     $('repos').innerHTML = `<div class="repo-empty">${escapeHtml(err.message || String(err))}</div>`;
   }
 }
